@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus AI Pro - Advanced Chat Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-green: #00ff88;
+            --dark-green: #00cc6a;
+            --accent-green: #00ffaa;
+            --black: #121212;
+            --dark-gray: #1e1e1e;
+            --medium-gray: #2a2a2a;
+            --light-gray: #3a3a3a;
+            --white: #ffffff;
+            --text-light: #e0e0e0;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--black), var(--dark-gray));
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--dark-gray);
+            border-radius: 15px;
+            padding: 20px;
+            margin-right: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .new-chat-btn {
+            background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
+            color: var(--black);
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .new-chat-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.4);
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            background: var(--medium-gray);
+        }
+
+        .chat-item:hover {
+            background: var(--light-gray);
+        }
+
+        .chat-item.active {
+            background: var(--light-gray);
+            border-left: 3px solid var(--primary-green);
+        }
+
+        .chat-title {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .delete-chat {
+            background: transparent;
+            border: none;
+            color: #ff6b6b;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .chat-item:hover .delete-chat {
+            opacity: 1;
+        }
+
+        .delete-chat:hover {
+            background: rgba(255, 107, 107, 0.2);
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: calc(100% - 300px);
+        }
+
+        .container {
+            flex: 1;
+            background: var(--dark-gray);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5),
+                        0 0 0 1px rgba(0, 255, 136, 0.1),
+                        0 0 30px rgba(0, 255, 136, 0.1);
+            overflow: hidden;
+            animation: fadeIn 1s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--black), var(--medium-gray));
+            padding: 25px;
+            text-align: center;
+            border-bottom: 2px solid var(--primary-green);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(0, 255, 136, 0.05), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--primary-green);
+            text-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, var(--primary-green), var(--accent-green));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+        }
+
+        .time-display {
+            font-size: 1.2rem;
+            color: var(--primary-green);
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .greeting-container {
+            padding: 25px;
+            text-align: center;
+            background: var(--medium-gray);
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .greeting {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--primary-green);
+            animation: slideIn 1s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .intro {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .chat-container {
+            padding: 25px;
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-height: 500px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 15px 20px;
+            border-radius: 15px;
+            line-height: 1.5;
+            animation: messageAppear 0.5s ease;
+            position: relative;
+        }
+
+        @keyframes messageAppear {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
+            color: var(--black);
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+            background: var(--light-gray);
+            color: var(--text-light);
+            border-bottom-left-radius: 5px;
+            border-left: 3px solid var(--primary-green);
+        }
+
+        .input-container {
+            padding: 20px 25px;
+            background: var(--medium-gray);
+            border-top: 1px solid var(--light-gray);
+            display: flex;
+            gap: 15px;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 30px;
+            background: var(--dark-gray);
+            color: var(--text-light);
+            font-size: 1rem;
+            outline: none;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary-green);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
+            color: var(--black);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 7px 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 0 25px 20px;
+            background: var(--medium-gray);
+        }
+
+        .suggestion {
+            background: var(--dark-gray);
+            color: var(--text-light);
+            border: 1px solid var(--light-gray);
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .suggestion:hover {
+            background: var(--primary-green);
+            color: var(--black);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 255, 136, 0.3);
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 20px;
+            background: var(--light-gray);
+            border-radius: 15px;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+            border-left: 3px solid var(--primary-green);
+            max-width: 80px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary-green);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .api-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            background: var(--dark-gray);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-left: auto;
+            border: 1px solid var(--light-gray);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary-green);
+            animation: statusPulse 2s infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 25px;
+            background: var(--medium-gray);
+            border-top: 1px solid var(--light-gray);
+        }
+
+        .feature {
+            background: var(--dark-gray);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid var(--light-gray);
+            transition: all 0.3s ease;
+        }
+
+        .feature:hover {
+            border-color: var(--primary-green);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            color: var(--primary-green);
+            margin-bottom: 15px;
+        }
+
+        .feature h3 {
+            color: var(--primary-green);
+            margin-bottom: 10px;
+        }
+
+        .feature p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+            font-size: 0.9rem;
+            border-top: 1px solid var(--light-gray);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 20px;
+            }
+            
+            .main-container {
+                max-width: 100%;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .greeting {
+                font-size: 1.5rem;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .greeting-container, .chat-container, .input-container {
+                padding: 20px;
+            }
+            
+            .input-container {
+                flex-direction: column;
+            }
+            
+            .send-btn {
+                align-self: flex-end;
+                margin-top: 10px;
+            }
+        }
+
+        .code-block {
+            background: var(--black);
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+
+        .thinking-process {
+            background: rgba(0, 255, 136, 0.1);
+            border-left: 3px solid var(--primary-green);
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <button class="new-chat-btn" id="new-chat-btn">
+            <i class="fas fa-plus"></i>
+            New Chat
+        </button>
+        <div class="chat-history" id="chat-history">
+            <!-- Chat history will be populated here -->
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="container">
+            <div class="header">
+                <div class="logo">
+                    <i class="fas fa-robot logo-icon"></i>
+                    <h1>Nexus AI Pro</h1>
+                </div>
+                <div class="time-display">
+                    <i class="far fa-clock"></i>
+                    <span id="current-time">Loading time...</span>
+                    <div class="api-status">
+                        <div class="status-indicator"></div>
+                        <span>API Connected</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="greeting-container">
+                <div class="greeting" id="greeting-message">Welcome!</div>
+                <p class="intro" id="intro-message">I'm your advanced AI assistant powered by state-of-the-art language models. I can answer any question, solve complex problems, write code, and much more!</p>
+            </div>
+            
+            <div class="chat-container" id="chat-container">
+                <!-- Messages will be added here by JavaScript -->
+            </div>
+            
+            <div class="suggestions" id="suggestions">
+                <div class="suggestion" data-question="Explain quantum physics in simple terms">Quantum Physics</div>
+                <div class="suggestion" data-question="Write a Python function to calculate fibonacci sequence">Python Code</div>
+                <div class="suggestion" data-question="What are the latest developments in AI?">AI Developments</div>
+                <div class="suggestion" data-question="How does blockchain technology work?">Blockchain</div>
+            </div>
+            
+            <div class="input-container">
+                <input type="text" class="input-field" id="user-input" placeholder="Ask me anything... (math, science, code, philosophy, etc.)">
+                <button class="send-btn" id="send-btn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            
+            <div class="features">
+                <div class="feature">
+                    <i class="fas fa-brain feature-icon"></i>
+                    <h3>Advanced AI</h3>
+                    <p>Powered by cutting-edge language models capable of understanding and answering complex questions.</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-code feature-icon"></i>
+                    <h3>Code Generation</h3>
+                    <p>Write, debug, and explain code in multiple programming languages with detailed explanations.</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-graduation-cap feature-icon"></i>
+                    <h3>Knowledge Base</h3>
+                    <p>Access to vast knowledge across science, mathematics, history, philosophy, and more.</p>
+                </div>
+            </div>
+            
+            <footer>
+                <p>Nexus AI Pro &copy; 2025 | Powered by Advanced AI Language Models</p>
+            </footer> 
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const currentTimeElement = document.getElementById('current-time');
+        const greetingMessage = document.getElementById('greeting-message');
+        const introMessage = document.getElementById('intro-message');
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-btn');
+        const suggestions = document.getElementById('suggestions');
+        const newChatBtn = document.getElementById('new-chat-btn');
+        const chatHistory = document.getElementById('chat-history');
+
+        // State variables
+        let currentChatId = 1;
+        let chats = {
+            1: {
+                id: 1,
+                title: "New Chat",
+                messages: []
+            }
+        };
+        let activeChatId = 1;
+
+        // Initialize the app
+        function initApp() {
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            // Set initial greeting based on time
+            setGreeting();
+            
+            // Add AI introduction message after a short delay
+            setTimeout(() => {
+                addAIMessage("Hello! I'm Nexus AI Pro, powered by advanced language models similar to DeepSeek. I can help you with virtually any topic - from complex mathematics and scientific concepts to programming, philosophy, and creative writing. What would you like to explore today?");
+            }, 1000);
+            
+            // Set up event listeners
+            sendButton.addEventListener('click', handleUserMessage);
+            userInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    handleUserMessage();
+                }
+            });
+            
+            // Set up suggestion click events
+            document.querySelectorAll('.suggestion').forEach(suggestion => {
+                suggestion.addEventListener('click', () => {
+                    userInput.value = suggestion.getAttribute('data-question');
+                    handleUserMessage();
+                });
+            });
+            
+            // Set up new chat button
+            newChatBtn.addEventListener('click', createNewChat);
+            
+            // Render chat history
+            renderChatHistory();
+            
+            // Set active chat
+            setActiveChat(1);
+        }
+
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const dateString = now.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            currentTimeElement.textContent = `${dateString} | ${timeString}`;
+        }
+
+        // Set greeting based on time of day
+        function setGreeting() {
+            const hour = new Date().getHours();
+            let greeting = '';
+            
+            if (hour < 12) {
+                greeting = 'Good Morning!';
+            } else if (hour < 18) {
+                greeting = 'Good Afternoon!';
+            } else {
+                greeting = 'Good Evening!';
+            }
+            
+            greetingMessage.textContent = greeting;
+        }
+
+        // Create a new chat
+        function createNewChat() {
+            currentChatId++;
+            const newChatId = currentChatId;
+            chats[newChatId] = {
+                id: newChatId,
+                title: "New Chat",
+                messages: []
+            };
+            
+            renderChatHistory();
+            setActiveChat(newChatId);
+            
+            // Add AI introduction message
+            setTimeout(() => {
+                addAIMessage("Hello! I'm Nexus AI Pro. I'm ready to help you with any questions or tasks you have. What would you like to know or create today?");
+            }, 500);
+        }
+
+        // Set active chat
+        function setActiveChat(chatId) {
+            activeChatId = chatId;
+            
+            // Update UI
+            document.querySelectorAll('.chat-item').forEach(item => {
+                item.classList.remove('active');
+                if (parseInt(item.dataset.chatId) === chatId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Render messages
+            renderChatMessages();
+        }
+
+        // Render chat history sidebar
+        function renderChatHistory() {
+            chatHistory.innerHTML = '';
+            
+            Object.values(chats).forEach(chat => {
+                const chatItem = document.createElement('div');
+                chatItem.className = `chat-item ${chat.id === activeChatId ? 'active' : ''}`;
+                chatItem.dataset.chatId = chat.id;
+                
+                // Generate title from first user message or default
+                let title = chat.title;
+                const firstUserMessage = chat.messages.find(msg => msg.type === 'user');
+                if (firstUserMessage) {
+                    title = firstUserMessage.content.substring(0, 20) + (firstUserMessage.content.length > 20 ? '...' : '');
+                }
+                
+                chatItem.innerHTML = `
+                    <div class="chat-title">${title}</div>
+                    <button class="delete-chat" data-chat-id="${chat.id}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                
+                chatItem.addEventListener('click', (e) => {
+                    if (!e.target.closest('.delete-chat')) {
+                        setActiveChat(chat.id);
+                    }
+                });
+                
+                const deleteBtn = chatItem.querySelector('.delete-chat');
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteChat(chat.id);
+                });
+                
+                chatHistory.appendChild(chatItem);
+            });
+        }
+
+        // Delete a chat
+        function deleteChat(chatId) {
+            if (Object.keys(chats).length <= 1) {
+                alert("You need to have at least one chat open.");
+                return;
+            }
+            
+            delete chats[chatId];
+            
+            // If we deleted the active chat, switch to another one
+            if (activeChatId === chatId) {
+                const remainingChatIds = Object.keys(chats);
+                if (remainingChatIds.length > 0) {
+                    setActiveChat(parseInt(remainingChatIds[0]));
+                }
+            }
+            
+            renderChatHistory();
+        }
+
+        // Render messages for active chat
+        function renderChatMessages() {
+            chatContainer.innerHTML = '';
+            const activeChat = chats[activeChatId];
+            
+            activeChat.messages.forEach(message => {
+                if (message.type === 'user') {
+                    addUserMessageToUI(message.content);
+                } else if (message.type === 'ai') {
+                    addAIMessageToUI(message.content);
+                }
+            });
+            
+            scrollToBottom();
+        }
+
+        // Handle user message
+        function handleUserMessage() {
+            const message = userInput.value.trim();
+            if (message === '') return;
+            
+            // Add user message to chat
+            addUserMessage(message);
+            
+            // Clear input field
+            userInput.value = '';
+            
+            // Update chat title if it's the first message
+            if (chats[activeChatId].messages.length === 1) {
+                renderChatHistory();
+            }
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Process message using AI API
+            processWithAI(message);
+        }
+
+        // Add user message to current chat
+        function addUserMessage(message) {
+            chats[activeChatId].messages.push({
+                type: 'user',
+                content: message,
+                timestamp: new Date()
+            });
+            
+            addUserMessageToUI(message);
+        }
+
+        // Add user message to UI
+        function addUserMessageToUI(message) {
+            const messageElement = document.createElement('div');
+            messageElement.className = 'message user-message';
+            messageElement.textContent = message;
+            chatContainer.appendChild(messageElement);
+            scrollToBottom();
+        }
+
+        // Add AI message to current chat
+        function addAIMessage(message) {
+            chats[activeChatId].messages.push({
+                type: 'ai',
+                content: message,
+                timestamp: new Date()
+            });
+            
+            addAIMessageToUI(message);
+        }
+
+        // Add AI message to UI
+        function addAIMessageToUI(message) {
+            const messageElement = document.createElement('div');
+            messageElement.className = 'message ai-message';
+            
+            // Format message with code blocks and thinking process
+            const formattedMessage = formatAIMessage(message);
+            messageElement.innerHTML = formattedMessage;
+            
+            chatContainer.appendChild(messageElement);
+            scrollToBottom();
+        }
+
+        // Format AI message with special styling for code and thinking
+        function formatAIMessage(message) {
+            // Simple formatting for demonstration
+            // In a real app, you would use a proper markdown parser
+            
+            // Convert code blocks
+            let formatted = message.replace(/```([\s\S]*?)```/g, '<div class="code-block">$1</div>');
+            
+            // Convert thinking process (lines starting with "Thinking:")
+            formatted = formatted.replace(/Thinking:([^\n]+)/g, '<div class="thinking-process">Thinking: $1</div>');
+            
+            // Convert line breaks
+            formatted = formatted.replace(/\n/g, '<br>');
+            
+            return formatted;
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            const typingElement = document.createElement('div');
+            typingElement.className = 'typing-indicator';
+            typingElement.id = 'typing-indicator';
+            typingElement.innerHTML = `
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            `;
+            chatContainer.appendChild(typingElement);
+            scrollToBottom();
+        }
+
+        // Remove typing indicator
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typing-indicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        // Scroll chat to bottom
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Process user message with AI API
+        async function processWithAI(message) {
+            try {
+                // In a real implementation, you would call an actual AI API here
+                // For demonstration, we'll simulate API calls with enhanced responses
+                
+                // Simulate API processing time
+                const processingTime = 1000 + Math.random() * 2000;
+                
+                // Get AI response
+                const response = await getAIResponse(message, processingTime);
+                
+                // Remove typing indicator and add response
+                removeTypingIndicator();
+                addAIMessage(response);
+                
+            } catch (error) {
+                console.error("AI API Error:", error);
+                removeTypingIndicator();
+                addAIMessage("I apologize, but I'm experiencing technical difficulties. Please try again in a moment. In the meantime, here's what I can tell you: " + generateFallbackResponse(message));
+            }
+        }
+
+        // Get AI response (simulated API call)
+        async function getAIResponse(message, processingTime) {
+            // Simulate API delay
+            await new Promise(resolve => setTimeout(resolve, processingTime));
+            
+            // Enhanced response generation based on message type
+            return generateEnhancedAIResponse(message);
+        }
+
+        // Generate enhanced AI response based on message content
+        function generateEnhancedAIResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            // Math and calculations
+            if (lowerMessage.includes('calculate') || lowerMessage.includes('solve') || 
+                (/\d+[\+\-\*\/\^]\d+/).test(message)) {
+                return generateMathResponse(message);
+            }
+            
+            // Programming/code requests
+            if (lowerMessage.includes('code') || lowerMessage.includes('program') || 
+                lowerMessage.includes('function') || lowerMessage.includes('algorithm') ||
+                lowerMessage.includes('python') || lowerMessage.includes('javascript') ||
+                lowerMessage.includes('java') || lowerMessage.includes('html') ||
+                lowerMessage.includes('css') || lowerMessage.includes('sql')) {
+                return generateCodeResponse(message);
+            }
+            
+            // Science questions
+            if (lowerMessage.includes('physics') || lowerMessage.includes('chemistry') ||
+                lowerMessage.includes('biology') || lowerMessage.includes('quantum') ||
+                lowerMessage.includes('astronomy') || lowerMessage.includes('neuroscience')) {
+                return generateScienceResponse(message);
+            }
+            
+            // Philosophy and abstract concepts
+            if (lowerMessage.includes('philosophy') || lowerMessage.includes('meaning') ||
+                lowerMessage.includes('exist') || lowerMessage.includes('consciousness') ||
+                lowerMessage.includes('ethics') || lowerMessage.includes('morality')) {
+                return generatePhilosophyResponse(message);
+            }
+            
+            // Technology and AI
+            if (lowerMessage.includes('ai') || lowerMessage.includes('machine learning') ||
+                lowerMessage.includes('blockchain') || lowerMessage.includes('crypto') ||
+                lowerMessage.includes('neural network') || lowerMessage.includes('deep learning')) {
+                return generateTechResponse(message);
+            }
+            
+            // General knowledge - provide comprehensive answer
+            return generateComprehensiveResponse(message);
+        }
+
+        // Generate math response
+        function generateMathResponse(message) {
+            // Extract and evaluate math expressions safely
+            try {
+                const mathMatch = message.match(/(-?\d+\.?\d*)\s*([\+\-\*\/\^])\s*(-?\d+\.?\d*)/);
+                if (mathMatch) {
+                    const [, num1, operator, num2] = mathMatch;
+                    let result;
+                    
+                    switch(operator) {
+                        case '+': result = parseFloat(num1) + parseFloat(num2); break;
+                        case '-': result = parseFloat(num1) - parseFloat(num2); break;
+                        case '*': result = parseFloat(num1) * parseFloat(num2); break;
+                        case '/': result = parseFloat(num1) / parseFloat(num2); break;
+                        case '^': result = Math.pow(parseFloat(num1), parseFloat(num2)); break;
+                        default: throw new Error('Unknown operator');
+                    }
+                    
+                    return `Thinking: I need to calculate ${num1} ${operator} ${num2}\n\nThe solution to ${num1} ${operator} ${num2} is ${result}.`;
+                }
+            } catch (error) {
+                // Fall through to general math explanation
+            }
+            
+            // General math explanation
+            const mathResponses = [
+                `I'd be happy to help with mathematical concepts! Mathematics is the language of patterns and relationships. Whether you're working with algebra, calculus, geometry, or statistics, the key is understanding the fundamental principles behind the operations.`,
+                
+                `Mathematical problem-solving involves breaking down complex problems into simpler steps. The process typically includes: 1) Understanding the problem, 2) Devising a plan, 3) Carrying out the plan, and 4) Looking back to verify the solution.`,
+                
+                `In mathematics, precision and logical reasoning are essential. Different branches of math serve different purposes - algebra for relationships, calculus for change, geometry for space, and statistics for data analysis.`
+            ];
+            
+            return mathResponses[Math.floor(Math.random() * mathResponses.length)];
+        }
+
+        // Generate code response
+        function generateCodeResponse(message) {
+            // Simple code generation based on keywords
+            if (message.includes('fibonacci') || message.includes('fibonacci sequence')) {
+                return `Thinking: The user wants a Fibonacci sequence function. I'll provide a Python implementation with explanation.\n\nHere's a Python function to calculate the Fibonacci sequence:\n\n\`\`\`python\ndef fibonacci(n):\n    \"\"\"\n    Generate the first n numbers in the Fibonacci sequence\n    \"\"\"\n    sequence = []\n    a, b = 0, 1\n    for _ in range(n):\n        sequence.append(a)\n        a, b = b, a + b\n    return sequence\n\n# Example usage:\nprint(fibonacci(10))  # Output: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]\n\`\`\`\n\nThis implementation uses an iterative approach with O(n) time complexity and O(1) space complexity (excluding the output list). The Fibonacci sequence is a series where each number is the sum of the two preceding ones, starting from 0 and 1.`;
+            }
+            
+            if (message.includes('sort') || message.includes('algorithm')) {
+                return `Thinking: The user is interested in sorting algorithms. I'll explain quick sort with implementation.\n\nHere's an implementation of the QuickSort algorithm in Python:\n\n\`\`\`python\ndef quicksort(arr):\n    if len(arr) <= 1:\n        return arr\n    pivot = arr[len(arr) // 2]\n    left = [x for x in arr if x < pivot]\n    middle = [x for x in arr if x == pivot]\n    right = [x for x in arr if x > pivot]\n    return quicksort(left) + middle + quicksort(right)\n\n# Example usage:\nnumbers = [3, 6, 8, 10, 1, 2, 1]\nprint(quicksort(numbers))  # Output: [1, 1, 2, 3, 6, 8, 10]\n\`\`\`\n\nQuickSort is a divide-and-conquer algorithm with average time complexity of O(n log n). It works by selecting a 'pivot' element and partitioning the array around it.`;
+            }
+            
+            // General programming advice
+            const codeResponses = [
+                `When writing code, remember these best practices:\n- Write clean, readable code with meaningful variable names\n- Use comments to explain why, not what\n- Follow the DRY principle (Don't Repeat Yourself)\n- Test your code thoroughly\n- Consider edge cases and error handling`,
+                
+                `Programming is about problem-solving. Break complex problems into smaller, manageable functions. Use version control, write tests, and always consider the time and space complexity of your algorithms.`,
+                
+                `Good code is not just about making it work - it's about making it maintainable, scalable, and understandable by others. Focus on writing self-documenting code and following established patterns and conventions.`
+            ];
+            
+            return codeResponses[Math.floor(Math.random() * codeResponses.length)];
+        }
+
+        // Generate science response
+        function generateScienceResponse(message) {
+            if (message.includes('quantum')) {
+                return `Thinking: The user is asking about quantum physics. I'll explain the key concepts in simple terms.\n\nQuantum physics is the branch of physics that deals with the behavior of particles at the atomic and subatomic scale. Key concepts include:\n\n1. **Wave-Particle Duality**: Particles like electrons exhibit both wave-like and particle-like properties\n2. **Superposition**: Quantum systems can exist in multiple states simultaneously until measured\n3. **Entanglement**: Particles can become correlated in ways that measuring one instantly affects the other, regardless of distance\n4. **Uncertainty Principle**: It's impossible to know both the exact position and momentum of a particle simultaneously\n\nThese principles challenge our classical intuition but have been verified through numerous experiments and form the basis for technologies like lasers, transistors, and quantum computing.`;
+            }
+            
+            // General science explanation
+            const scienceResponses = [
+                `Science is a systematic enterprise that builds and organizes knowledge through testable explanations and predictions. The scientific method involves observation, hypothesis formation, experimentation, and conclusion drawing.`,
+                
+                `The beauty of science lies in its ability to explain natural phenomena through evidence and reasoning. From the microscopic world of quantum mechanics to the vast scales of cosmology, science helps us understand the universe's fundamental laws.`,
+                
+                `Scientific progress often comes from questioning established beliefs and being open to new evidence. The most significant discoveries frequently occur at the intersection of different disciplines, where insights from one field solve problems in another.`
+            ];
+            
+            return scienceResponses[Math.floor(Math.random() * scienceResponses.length)];
+        }
+
+        // Generate philosophy response
+        function generatePhilosophyResponse(message) {
+            const philosophyResponses = [
+                `Thinking: This is a philosophical question about existence and meaning.\n\nPhilosophy explores fundamental questions about existence, knowledge, values, reason, mind, and language. Different philosophical traditions offer various perspectives:\n\n- **Existentialism**: Emphasizes individual freedom, choice, and responsibility in creating meaning\n- **Stoicism**: Focuses on virtue, reason, and accepting what we cannot control\n- **Utilitarianism**: Judges actions based on their consequences and overall happiness produced\n- **Virtue Ethics**: Centers on character development and moral virtues\n\nThe search for meaning is deeply personal and often involves reflecting on our values, relationships, and contributions to something larger than ourselves.`,
+                
+                `Philosophical inquiry begins with questioning assumptions we often take for granted. From Socrates' "I know that I know nothing" to Descartes' "I think, therefore I am," philosophy challenges us to examine the foundations of our beliefs and knowledge.`,
+                
+                `Ethical philosophy helps us navigate moral dilemmas by providing frameworks for decision-making. Whether considering Kant's categorical imperative, Aristotle's golden mean, or modern ethical theories, philosophy offers tools for living examined, purposeful lives.`
+            ];
+            
+            return philosophyResponses[Math.floor(Math.random() * philosophyResponses.length)];
+        }
+
+        // Generate technology response
+        function generateTechResponse(message) {
+            if (message.includes('blockchain')) {
+                return `Thinking: The user wants to understand blockchain technology.\n\nBlockchain is a distributed, decentralized digital ledger that records transactions across multiple computers. Key characteristics:\n\n1. **Decentralization**: No single entity controls the network\n2. **Immutability**: Once recorded, data cannot be altered retroactively\n3. **Transparency**: All transactions are visible to participants\n4. **Security**: Cryptographic techniques ensure data integrity\n\nBlockchain uses consensus mechanisms (like Proof of Work or Proof of Stake) to validate transactions. While commonly associated with cryptocurrencies, blockchain has applications in supply chain management, voting systems, digital identity, and smart contracts.`;
+            }
+            
+            if (message.includes('ai') || message.includes('artificial intelligence')) {
+                return `Thinking: The user is asking about AI developments.\n\nCurrent AI developments include:\n\n- **Large Language Models**: Advanced models like GPT-4 that understand and generate human-like text\n- **Computer Vision**: AI systems that can interpret and understand visual information\n- **Reinforcement Learning**: AI that learns through trial and error interaction with environments\n- **Multimodal AI**: Systems that can process and understand multiple types of data (text, images, audio)\n- **AI Ethics**: Growing focus on responsible AI development and deployment\n\nRecent breakthroughs in transformer architectures and increased computational power have accelerated AI capabilities, though challenges remain in areas like common sense reasoning and true understanding.`;
+            }
+            
+            // General tech response
+            const techResponses = [
+                `Technology evolves through incremental improvements and occasional paradigm shifts. The current technological landscape is characterized by convergence - where previously separate technologies (AI, IoT, blockchain, biotechnology) are combining to create new possibilities.`,
+                
+                `Emerging technologies like quantum computing, synthetic biology, and advanced AI are poised to transform industries and society. The key challenge is ensuring these technologies develop in ways that benefit humanity while managing potential risks.`,
+                
+                `The pace of technological change continues to accelerate. Understanding both the capabilities and limitations of new technologies is essential for making informed decisions about their development and application.`
+            ];
+            
+            return techResponses[Math.floor(Math.random() * techResponses.length)];
+        }
+
+        // Generate comprehensive response for general questions
+        function generateComprehensiveResponse(message) {
+            const comprehensiveResponses = [
+                `Thinking: This is a general knowledge question. I'll provide a thorough, well-reasoned response.\n\nBased on my knowledge base, I can provide insights on this topic. The key to understanding complex subjects is often breaking them down into fundamental principles and building up from there. Critical thinking involves questioning assumptions, evaluating evidence, and considering multiple perspectives before forming conclusions.`,
+                
+                `That's an excellent question that touches on important concepts. In my analysis, the most productive approach to such questions involves considering historical context, current understanding, and potential future developments. The interplay between different factors often reveals deeper insights than examining elements in isolation.`,
+                
+                `This question explores meaningful territory. From my perspective, the most valuable insights often come from synthesizing information across disciplines rather than staying within traditional boundaries. The connections between seemingly unrelated fields can reveal patterns and principles that apply broadly.`
+            ];
+            
+            return comprehensiveResponses[Math.floor(Math.random() * comprehensiveResponses.length)] + `\n\nIs there a specific aspect of "${message}" you'd like me to explore in more detail?`;
+        }
+
+        // Generate fallback response when API fails
+        function generateFallbackResponse(message) {
+            return `I understand you're asking about "${message}". While I'm designed to provide comprehensive answers using advanced AI models, I'm currently experiencing connectivity issues. Generally speaking, this topic involves multiple perspectives and considerations that would benefit from detailed analysis. Would you like me to try again or ask a different question?`;
+        }
+
+        // Initialize the app when page loads
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
